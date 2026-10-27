@@ -1,26 +1,16 @@
 package com.bachelor.data;
 
 import com.bachelor.InputParser;
-import com.bachelor.data.json.InputError;
-import com.bachelor.data.json.InputPair;
-import com.bachelor.data.json.LoadResult;
-import com.bachelor.exceptions.DataLoadException;
-import com.bachelor.exceptions.InvalidInputException;
+import com.bachelor.data.json.*;
+import com.bachelor.exceptions.*;
 import com.bachelor.preprocess.InputArray;
 import com.bachelor.preprocess.InputArrayFactory;
-import com.fasterxml.jackson.core.JsonLocation;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.*;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.nio.file.*;
+import java.util.*;
 
 public class JsonFileDataLoader implements DataLoader {
 

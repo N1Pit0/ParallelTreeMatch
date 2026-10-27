@@ -1,6 +1,7 @@
 package com.bachelor.algorithm;
 
 import com.bachelor.preprocess.EulerChain;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 
 @SuppressWarnings("ClassCanBeRecord")
@@ -15,10 +16,10 @@ public class TreeMatch {
         this.pattern = pattern;
     }
 
-    public static void performTreeMatch(ExecutorService executor, EulerChain subject, EulerChain pattern){
+    public static List<Match> performTreeMatch(ExecutorService executor, EulerChain subject, EulerChain pattern) {
         TreeMatch treeMatch = new TreeMatch(executor, subject, pattern);
         MTablesContainer mTablesContainer = treeMatch.runPhaseOne();
-        treeMatch.runPhaseTwo(mTablesContainer);
+        return treeMatch.runPhaseTwo(mTablesContainer);
     }
 
     private static Splice createAndComputeSplices(EulerChain pattern, ExecutorService executor) {
@@ -41,8 +42,8 @@ public class TreeMatch {
         return createAndComputeMTables(subject, pattern, splice);
     }
 
-    private void runPhaseTwo(MTablesContainer mTablesContainer){
+    private List<Match> runPhaseTwo(MTablesContainer mTablesContainer) {
         MTableMerger tableMerger = new MTableMerger(mTablesContainer, executor);
-        tableMerger.computeAndMergeMTables();
+        return tableMerger.computeAndMergeMTables();
     }
 }

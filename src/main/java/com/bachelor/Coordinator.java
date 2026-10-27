@@ -1,17 +1,13 @@
 package com.bachelor;
 
-import com.bachelor.algorithm.MatchPipeline;
-import com.bachelor.data.DataLoader;
-import com.bachelor.data.DataLoaderFactory;
-import com.bachelor.data.json.InputPair;
-import com.bachelor.data.json.LoadResult;
+import com.bachelor.algorithm.*;
+import com.bachelor.data.*;
+import com.bachelor.data.json.*;
 import com.bachelor.exceptions.DataLoadException;
 import com.bachelor.parser.InputParserImpl;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import org.slf4j.*;
+import java.util.*;
+import java.util.concurrent.*;
 
 public class Coordinator {
 
@@ -62,13 +58,17 @@ public class Coordinator {
         log.info("Entry {}: matching pattern '{}' against subject '{}'",
                 pair.entryNumber(), pair.patternText(), pair.subjectText());
         try {
-            MatchPipeline.run(executor, pair.subject(), pair.pattern());
+            List<Match> matches = MatchPipeline.run(executor, pair.subject(), pair.pattern());
+
+            log.info("Entry {}: {} match(es)", pair.entryNumber(), matches.size());
+            matches.forEach(match -> log.info("    {}", match));
+            log.info("Match Performed Successfully\n");
             return true;
         } catch (Exception e) {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            log.error("Entry {} failed: {}", pair.entryNumber(), e.getMessage(), e);
+            log.error("Entry {} failed: {}\n", pair.entryNumber(), e.getMessage(), e);
             return false;
         }
     }

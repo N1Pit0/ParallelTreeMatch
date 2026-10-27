@@ -1,8 +1,7 @@
 package com.bachelor.utils;
 
 import com.bachelor.config.Config;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.IntConsumer;
 

@@ -2,8 +2,6 @@ package com.bachelor.preprocess.initializer;
 
 import com.bachelor.preprocess.*;
 
-import static com.bachelor.preprocess.NodeType.*;
-
 @SuppressWarnings("ClassCanBeRecord")
 public class InitializeType implements Runnable {
     private final int index;
@@ -22,16 +20,16 @@ public class InitializeType implements Runnable {
         if (iFather >= 0) {
             int edgeLabel = T[index].getEdgeLabel();
             if (edgeLabel > 0) {
-                T[iFather].tour[edgeLabel].setType(DUMMY);
+                T[iFather].tour[edgeLabel].setType(NodeType.DUMMY);
             }
         }
 
         int currentOutDegree = T[index].arity();
         if (currentOutDegree == 0) {
-            T[index].tour[0].setType(LEAF);
+            T[index].tour[0].setType(NodeType.LEAF);
         } else {
-            T[index].tour[0].setType(FIRST);
-            T[index].tour[currentOutDegree].setType(LAST);
+            T[index].tour[0].setType(NodeType.FIRST);
+            T[index].tour[currentOutDegree].setType(NodeType.LAST);
         }
     }
 }

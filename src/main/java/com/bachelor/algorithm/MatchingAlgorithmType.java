@@ -1,7 +1,6 @@
 package com.bachelor.algorithm;
 
 import com.bachelor.preprocess.EulerChain;
-
 import java.util.Arrays;
 import java.util.function.Supplier;
 

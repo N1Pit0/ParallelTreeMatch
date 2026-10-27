@@ -1,8 +1,6 @@
 package com.bachelor.utils;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ForkJoinPool;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.*;
 
 public final class Parallelism {
 

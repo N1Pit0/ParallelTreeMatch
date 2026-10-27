@@ -1,13 +1,10 @@
 package com.bachelor.algorithm;
 
-import com.bachelor.datastructure.MatchRegistry;
-import com.bachelor.preprocess.EulerChain;
-import com.bachelor.preprocess.SubNode;
-import com.bachelor.utils.ExecutorBarrierUtils;
-import com.bachelor.utils.TreePrintUtils;
+import com.bachelor.datastructure.*;
+import com.bachelor.preprocess.*;
+import com.bachelor.utils.*;
 
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 
 class MTableMerger {
@@ -23,12 +20,36 @@ class MTableMerger {
         this.pattern = mTablesContainer.getPattern();
     }
 
-    void computeAndMergeMTables() {
+    List<Match> computeAndMergeMTables() {
         mergeTables();
-
         validateFinalResults();
+        return collectMatches();
+    }
 
-        TreePrintUtils.printMTablesFinalState("matches found", mTablesContainer);
+    /** Turns the remaining entries of table 0 into Match objects, sorted by start position. */
+    //TODO: incorporate the logic into validateFinalResults to improve the performance
+    private List<Match> collectMatches() {
+        List<Match> matches = new LinkedList<>();
+
+        for (int start : mTablesContainer.entryPositions(0)) {
+            MatchRegistry registry = mTablesContainer.readPermutationsFromTable(0, start);
+            if (registry == null || registry.isEmpty()) {
+                continue;
+            }
+            MatchInterval interval = registry.getMatchIntervals().getFirst();
+
+            Map<String, String> bindings = new LinkedHashMap<>();
+            for (VariableReplacement replacement : interval.getVariableReplacements()) {
+                // Adjust these two accessor names to your VariableReplacement / Variable classes
+                bindings.put(replacement.variable().toString(), replacement.variableReplacement());
+            }
+
+            String subtree = TreeProcessingUtils.getReplacementForVar(subject, registry.matchStart, interval.matchEnd + 1);
+            matches.add(new Match(registry.matchStart, interval.matchEnd, subtree, bindings));
+        }
+
+        matches.sort(Comparator.comparingInt(Match::start));
+        return matches;
     }
 
     private void mergeTables() {

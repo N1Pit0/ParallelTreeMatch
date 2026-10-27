@@ -2,7 +2,6 @@ package com.bachelor.preprocess;
 
 import java.util.List;
 
-@SuppressWarnings("ClassCanBeRecord")
 public class InputArray {
 
     private final TreeNode[] T;

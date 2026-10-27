@@ -1,11 +1,10 @@
 package com.bachelor.algorithm;
 
-import com.bachelor.preprocess.EulerChain;
-import com.bachelor.preprocess.InputArray;
+import com.bachelor.preprocess.*;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.concurrent.ExecutorService;
 
 import static com.bachelor.preprocess.GenTour.buildAndPreprocess;
 
@@ -18,13 +17,12 @@ public final class MatchPipeline {
 
     private MatchPipeline() {}
 
-    public static void run(ExecutorService executor,
-                           InputArray subjectInput,
-                           InputArray patternInput) throws Exception {
+    public static List<Match> run(ExecutorService executor,
+                                  InputArray subjectInput,
+                                  InputArray patternInput) throws Exception {
         EulerChain pattern = buildAndPreprocess(executor, patternInput);
         EulerChain subject = buildAndPreprocess(executor, subjectInput);
 
-        log.info("Euler Chain for pattern is: {}, Euler Chain for subject is: {}", pattern, subject);
-        TreeMatch.performTreeMatch(executor, subject, pattern);
+        return TreeMatch.performTreeMatch(executor, subject, pattern);
     }
 }

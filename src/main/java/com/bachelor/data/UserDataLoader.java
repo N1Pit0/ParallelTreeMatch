@@ -1,16 +1,10 @@
 package com.bachelor.data;
 
 import com.bachelor.InputParser;
-import com.bachelor.data.json.InputPair;
-import com.bachelor.data.json.LoadResult;
-import com.bachelor.exceptions.DataLoadException;
-import com.bachelor.exceptions.InvalidInputException;
-import com.bachelor.preprocess.InputArray;
-import com.bachelor.preprocess.InputArrayFactory;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.Scanner;
+import com.bachelor.data.json.*;
+import com.bachelor.exceptions.*;
+import com.bachelor.preprocess.*;
+import java.util.*;
 
 public class UserDataLoader implements DataLoader {
 

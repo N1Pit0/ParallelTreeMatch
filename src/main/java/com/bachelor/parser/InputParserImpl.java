@@ -2,9 +2,7 @@ package com.bachelor.parser;
 
 import com.bachelor.InputParser;
 import com.bachelor.exceptions.InvalidInputException;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * <pre>

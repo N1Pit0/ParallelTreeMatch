@@ -1,8 +1,6 @@
 package com.bachelor.algorithm;
 
-import com.bachelor.preprocess.EulerChain;
-import com.bachelor.preprocess.SubNode;
-import com.bachelor.preprocess.Variable;
+import com.bachelor.preprocess.*;
 
 public abstract class VariableMatch implements Runnable {
     protected final MTablesContainer mTablesContainer;

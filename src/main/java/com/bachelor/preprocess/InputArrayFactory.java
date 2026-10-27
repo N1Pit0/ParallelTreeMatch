@@ -2,15 +2,9 @@ package com.bachelor.preprocess;
 
 import com.bachelor.exceptions.InvalidInputException;
 import com.bachelor.parser.Term;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
+import com.bachelor.utils.TreeProcessingUtils;
 
-import static com.bachelor.utils.TreeProcessingUtils.createVariable;
+import java.util.*;
 
 /**
  * Converts a parsed {@link Term} into the {@link InputArray} layout required by the algorithm:
@@ -37,7 +31,7 @@ public final class InputArrayFactory {
     /** Pre-order walk: creates one Variable per variable occurrence, left to right. */
     private static void collectVariables(Term term, List<Variable> inOrder, Map<Term, Variable> byTerm) throws InvalidInputException {
         if (term.isVariable()) {
-            Variable variable = createVariable(String.valueOf(term.symbol()));
+            Variable variable = TreeProcessingUtils.createVariable(String.valueOf(term.symbol()));
             inOrder.add(variable);
             byTerm.put(term, variable);
         }

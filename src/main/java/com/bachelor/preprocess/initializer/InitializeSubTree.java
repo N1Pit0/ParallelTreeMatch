@@ -2,8 +2,6 @@ package com.bachelor.preprocess.initializer;
 
 import com.bachelor.preprocess.*;
 
-import static com.bachelor.preprocess.NodeType.LEAF;
-
 public class InitializeSubTree implements Runnable {
     private final int index;
     private final TreeNode[] T;
@@ -27,7 +25,7 @@ public class InitializeSubTree implements Runnable {
         }
 
         SubNode firstSubNode = T[index].tour[0];
-        if (firstSubNode.getType().equals(LEAF)) {
+        if (firstSubNode.getType().equals(NodeType.LEAF)) {
             firstSubNode.setSubtree(eulerChain.getChainSize() - 1 - firstSubNode.getCost());
         }
     }

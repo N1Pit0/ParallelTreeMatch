@@ -1,8 +1,6 @@
 package com.bachelor.algorithm;
 
-import com.bachelor.datastructure.MatchInterval;
-import com.bachelor.datastructure.MatchRegistry;
-import com.bachelor.datastructure.VariableReplacement;
+import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.SubNode;
 import com.bachelor.utils.TreeProcessingUtils;
 
