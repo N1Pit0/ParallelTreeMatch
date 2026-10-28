@@ -56,12 +56,12 @@ public class ExecutorBarrierUtils {
         return tasks;
     }
 
-    public static void invokeAll(ExecutorService executor, List<Runnable> tasks, int timeoutSeconds) {
+    public static void invokeAll(ExecutorService executor, List<Runnable> tasks, int timeout) {
         List<Future<?>> futures = tasks.stream()
                 .<Future<?>>map(executor::submit)
                 .collect(Collectors.toCollection(LinkedList::new));
 
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeout);
         try {
             for (Future<?> future : futures) {
                 long remaining = deadline - System.nanoTime();
@@ -76,7 +76,7 @@ public class ExecutorBarrierUtils {
             throw new RuntimeException("Task failed: " + e.getCause().getMessage(), e.getCause());
         } catch (TimeoutException e) {
             cancelAll(futures);
-            throw new RuntimeException("Tasks did not finish within " + timeoutSeconds + " seconds", e);
+            throw new RuntimeException("Tasks did not finish within " + timeout + " milliseconds", e);
         }
     }
 
