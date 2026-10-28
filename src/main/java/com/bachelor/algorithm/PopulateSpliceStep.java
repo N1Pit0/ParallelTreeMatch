@@ -28,9 +28,7 @@ class PopulateSpliceStep {
     }
 
     private void constructSplices() {
-        int[][] splices = this.splice.getSplices();
-
         ExecutorBarrierUtils.forEachIndex(executor, eulerChain.getChainSize(),
-                index -> new ConstructSplicesStep(eulerChain, splices, index).run());
+                index -> new ConstructSplicesStep(eulerChain, splice.getSplices(), index).run());
     }
 }

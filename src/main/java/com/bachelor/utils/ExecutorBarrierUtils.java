@@ -4,6 +4,7 @@ import com.bachelor.config.Config;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.IntConsumer;
+import java.util.stream.Collectors;
 
 public class ExecutorBarrierUtils {
 
@@ -58,7 +59,7 @@ public class ExecutorBarrierUtils {
     public static void invokeAll(ExecutorService executor, List<Runnable> tasks, int timeoutSeconds) {
         List<Future<?>> futures = tasks.stream()
                 .<Future<?>>map(executor::submit)
-                .toList();
+                .collect(Collectors.toCollection(LinkedList::new));
 
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
         try {

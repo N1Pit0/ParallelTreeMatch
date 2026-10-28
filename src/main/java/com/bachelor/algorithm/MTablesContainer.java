@@ -3,11 +3,8 @@ package com.bachelor.algorithm;
 import com.bachelor.algorithm.stringmatch.Kmp;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.EulerChain;
-
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.*;
 
 public class MTablesContainer {
     private final Map<Integer, Map<Integer, MatchRegistry>> mTables;
@@ -15,16 +12,22 @@ public class MTablesContainer {
     private final EulerChain pattern;
     private final Splice splice;
 
-    MTablesContainer(Splice splice, EulerChain subject, EulerChain pattern) {
+    private MTablesContainer(Splice splice, EulerChain subject, EulerChain pattern) {
         this.splice = splice;
         this.subject = subject;
         this.pattern = pattern;
         this.mTables = new HashMap<>();
     }
 
-    void createMTables() {
+    static MTablesContainer createMTables(Splice splice, EulerChain subject, EulerChain pattern) {
+        MTablesContainer container = new MTablesContainer(splice, subject, pattern);
+        container.populateMTables();
+        return container;
+    }
+
+    private void populateMTables(){
         int[][] splicesArray = splice.getSplices();
-        StringMatch<MatchRegistry> stringMatch = new Kmp();
+        StringMatch stringMatch = new Kmp();
         for (int i = 0; i < splicesArray.length; i++) {
             Map<Integer, MatchRegistry> matches = stringMatch.matchString(subject, pattern, splicesArray[i][0], splicesArray[i][1]);
             mTables.put(i, matches);
@@ -63,9 +66,9 @@ public class MTablesContainer {
         mTables.get(tableIdx).remove(subjPos);
     }
 
-    List<Integer> entryPositions(int tableIdx) {
+    Collection<Integer> entryPositions(int tableIdx) {
         Map<Integer, MatchRegistry> table = mTables.get(tableIdx);
-        return table == null ? List.of() : new LinkedList<>(table.keySet());
+        return table == null ? List.of() : new ConcurrentLinkedDeque<>(table.keySet());
     }
 
     void clearTable(int tableIdx){

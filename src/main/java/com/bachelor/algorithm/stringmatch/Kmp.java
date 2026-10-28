@@ -13,8 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author William Fiset, william.alexandre.fiset@gmail.com
  * @author Nikolozi Matsaberidze
  */
-
-public class Kmp implements StringMatch<MatchRegistry> {
+public class Kmp implements StringMatch {
 
     // Given a pattern and a text kmp finds all the places that the pattern
     // is found in the text (even overlapping pattern matches)

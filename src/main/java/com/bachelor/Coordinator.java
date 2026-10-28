@@ -17,19 +17,19 @@ public class Coordinator {
         InputParser parser = new InputParserImpl();
         DataLoader dataLoader = DataLoaderFactory.create(parser);
 
-        LoadResult result;
+        LoadResult parseResult;
         try {
-            result = dataLoader.load();
+            parseResult = dataLoader.load();
         } catch (DataLoadException e) {
             log.error("Cannot load input data: {}", e.getMessage());
             return;
         }
 
-        result.errors().forEach(error -> log.warn("{}", error));
+        parseResult.errors().forEach(error -> log.warn("{}", error));
         log.info("Loaded {} pairs, skipped {} entries",
-                result.pairs().size(), result.skippedEntryCount());
+                parseResult.pairs().size(), parseResult.skippedEntryCount());
 
-        if (result.pairs().isEmpty()) {
+        if (parseResult.pairs().isEmpty()) {
             log.warn("No valid input pairs, nothing to match");
             return;
         }
@@ -38,7 +38,7 @@ public class Coordinator {
         int failed = 0;
 
         try (ExecutorService executor = Executors.newCachedThreadPool()) {
-            for (InputPair pair : result.pairs()) {
+            for (InputPair pair : parseResult.pairs()) {
                 if (Thread.currentThread().isInterrupted()) {
                     log.warn("Interrupted, stopping before entry {}", pair.entryNumber());
                     break;
@@ -51,14 +51,14 @@ public class Coordinator {
             }
         }
 
-        log.info("Finished: {} succeeded, {} failed", succeeded, failed);
+        log.info("Finished: {} succeeded, {} failed", succeeded, failed + parseResult.skippedEntryCount());
     }
 
     private static boolean processPair(ExecutorService executor, InputPair pair) {
         log.info("Entry {}: matching pattern '{}' against subject '{}'",
                 pair.entryNumber(), pair.patternText(), pair.subjectText());
         try {
-            List<Match> matches = MatchPipeline.run(executor, pair.subject(), pair.pattern());
+            Collection<Match> matches = MatchPipeline.run(executor, pair.subject(), pair.pattern());
 
             log.info("Entry {}: {} match(es)", pair.entryNumber(), matches.size());
             matches.forEach(match -> log.info("    {}", match));

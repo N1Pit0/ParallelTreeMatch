@@ -1,9 +1,9 @@
 package com.bachelor.algorithm;
 
 import com.bachelor.preprocess.SubNode;
-
 import java.util.concurrent.*;
 
+//TODO: This uses another thread pool. Will not show up in benchmarks how we want it to
 class ParallelPrefixSumStep {
 
     static void parallelPrefixSum(SubNode[] arr) {

@@ -43,7 +43,7 @@ public final class InputArrayFactory {
     private static TreeNode[] toBreadthFirstArray(Term root, Map<Term, Variable> variableByTerm) {
         record Pending(Term term, int fatherIndex, int edgeLabel) {}
 
-        List<TreeNode> result = new ArrayList<>();
+        List<TreeNode> result = new LinkedList<>();
         Queue<Pending> queue = new ArrayDeque<>();
         queue.add(new Pending(root, -1, 0));
 

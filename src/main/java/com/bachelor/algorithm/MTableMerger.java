@@ -4,8 +4,9 @@ import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.*;
 import com.bachelor.utils.*;
 
-import java.util.*;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.ExecutorService;
+import java.util.*;
 
 class MTableMerger {
     private final MTablesContainer mTablesContainer;
@@ -13,42 +14,34 @@ class MTableMerger {
     private final EulerChain subject;
     private final EulerChain pattern;
 
-    MTableMerger(MTablesContainer mTablesContainer, ExecutorService executor) {
+    private MTableMerger(MTablesContainer mTablesContainer, ExecutorService executor) {
         this.mTablesContainer = mTablesContainer;
         this.executor = executor;
         this.subject = mTablesContainer.getSubject();
         this.pattern = mTablesContainer.getPattern();
     }
 
-    List<Match> computeAndMergeMTables() {
-        mergeTables();
-        validateFinalResults();
-        return collectMatches();
+    static Collection<Match> computeAndMergeMTables(MTablesContainer mTablesContainer, ExecutorService executor) {
+        MTableMerger merger = new MTableMerger(mTablesContainer, executor);
+        merger.mergeTables();
+        return merger.collectMatches();
     }
 
-    /** Turns the remaining entries of table 0 into Match objects, sorted by start position. */
     //TODO: incorporate the logic into validateFinalResults to improve the performance
-    private List<Match> collectMatches() {
-        List<Match> matches = new LinkedList<>();
+    private Collection<Match> collectMatches() {
+        Collection<Match> matches = new LinkedList<>();
 
         for (int start : mTablesContainer.entryPositions(0)) {
             MatchRegistry registry = mTablesContainer.readPermutationsFromTable(0, start);
             if (registry == null || registry.isEmpty()) {
                 continue;
             }
-            MatchInterval interval = registry.getMatchIntervals().getFirst();
 
-            Map<String, String> bindings = new LinkedHashMap<>();
-            for (VariableReplacement replacement : interval.getVariableReplacements()) {
-                // Adjust these two accessor names to your VariableReplacement / Variable classes
-                bindings.put(replacement.variable().toString(), replacement.variableReplacement());
+            for (MatchInterval interval : registry.getMatchIntervals()) {
+                String subtree = TreeProcessingUtils.getReplacementForVar(subject, registry.matchStart, interval.matchEnd + 1);
+                matches.add(new Match(registry.matchStart, interval.matchEnd, subtree, interval.getVariableReplacements()));
             }
-
-            String subtree = TreeProcessingUtils.getReplacementForVar(subject, registry.matchStart, interval.matchEnd + 1);
-            matches.add(new Match(registry.matchStart, interval.matchEnd, subtree, bindings));
         }
-
-        matches.sort(Comparator.comparingInt(Match::start));
         return matches;
     }
 
@@ -57,7 +50,7 @@ class MTableMerger {
 
         // Round with offset 2^(l-1): table i absorbs table i + offset, for i = 0, 2·offset, 4·offset, ...
         for (int offset = 1; offset < tableCount; offset *= 2) {
-            List<VariableMatch> tasks = new LinkedList<>();
+            List<VariableMatch> tasks = new ArrayList<>();
 
             for (int tableIdx = 0; tableIdx + offset < tableCount; tableIdx += 2 * offset) {
                 int nextTableIdx = tableIdx + offset;
@@ -69,12 +62,5 @@ class MTableMerger {
             // All tasks of a round are independent (different tables, or different entries of the same table)
             ExecutorBarrierUtils.forEachIndex(executor, tasks.size(), i -> tasks.get(i).run());
         }
-    }
-
-    private void validateFinalResults() {
-        SubNode[] subjectChain = subject.getChain();
-
-        ExecutorBarrierUtils.forEachIndex(executor, subjectChain.length,
-                index -> new ValidateResultMtableStep(mTablesContainer, subjectChain, index).run());
     }
 }
