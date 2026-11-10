@@ -51,7 +51,7 @@ public final class InputArrayFactory {
             Pending current = queue.poll();
             int currentIndex = result.size();
 
-            result.add(toTreeNode(current.term(), current.fatherIndex(), current.edgeLabel(),
+            result.addLast(toTreeNode(current.term(), current.fatherIndex(), current.edgeLabel(),
                     variableByTerm.get(current.term())));
 
             List<Term> arguments = current.term().arguments();

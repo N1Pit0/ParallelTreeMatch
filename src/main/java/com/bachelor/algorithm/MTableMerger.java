@@ -3,8 +3,6 @@ package com.bachelor.algorithm;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.*;
 import com.bachelor.utils.*;
-
-import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.ExecutorService;
 import java.util.*;
 
@@ -27,9 +25,8 @@ class MTableMerger {
         return merger.collectMatches();
     }
 
-    //TODO: incorporate the logic into validateFinalResults to improve the performance
-    private Collection<Match> collectMatches() {
-        Collection<Match> matches = new LinkedList<>();
+    private List<Match> collectMatches() {
+        List<Match> matches = new LinkedList<>();
 
         for (int start : mTablesContainer.entryPositions(0)) {
             MatchRegistry registry = mTablesContainer.readPermutationsFromTable(0, start);
@@ -39,7 +36,7 @@ class MTableMerger {
 
             for (MatchInterval interval : registry.getMatchIntervals()) {
                 String subtree = TreeProcessingUtils.getReplacementForVar(subject, registry.matchStart, interval.matchEnd + 1);
-                matches.add(new Match(registry.matchStart, interval.matchEnd, subtree, interval.getVariableReplacements()));
+                matches.addLast(new Match(registry.matchStart, interval.matchEnd, subtree, interval.getVariableReplacements()));
             }
         }
         return matches;

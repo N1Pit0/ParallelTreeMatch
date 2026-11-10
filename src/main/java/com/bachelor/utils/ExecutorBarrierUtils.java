@@ -29,7 +29,7 @@ public class ExecutorBarrierUtils {
 
         int maxBlocks = Parallelism.of(executor) * BLOCKS_PER_THREAD;
         int blockCount = Math.max(1, Math.min(maxBlocks, count / MIN_BLOCK_SIZE));
-        List<Runnable> tasks = getRunnables(count, actions, blockCount);
+        List<Runnable> tasks = getRunnables(count, blockCount, actions);
 
         if (tasks.size() == 1) {
             tasks.getFirst().run();
@@ -38,7 +38,7 @@ public class ExecutorBarrierUtils {
         invokeAll(executor, tasks);
     }
 
-    private static List<Runnable> getRunnables(int count, IntConsumer[] actions, int blockCount) {
+    private static List<Runnable> getRunnables(int count, int blockCount, IntConsumer[] actions) {
         int blockSize = Math.ceilDiv(count, blockCount);
 
         List<Runnable> tasks = new ArrayList<>(blockCount);

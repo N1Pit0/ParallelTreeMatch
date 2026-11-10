@@ -3,7 +3,6 @@ package com.bachelor.algorithm.stringmatch;
 import com.bachelor.algorithm.StringMatch;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.*;
-
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -116,12 +115,10 @@ public class Kmp implements StringMatch {
         TreeNode[] subjectT = aChain.getT();
         TreeNode[] patternT = chainComparedAgainst.getT();
 
-        //TODO: CHECK IF WE NEED TO HAVE TYPES CHECKED AS WELL
         SubNode subjectNode = subjectChain[aChainPosIndex];
         SubNode patternNode = patternChain[chainComparedAgainstPosIndex];
         return Objects.equals(subjectT[subjectNode.getNodeInfo()].getLabel(),
                 patternT[patternNode.getNodeInfo()].getLabel())
                 && subjectNode.getType().equals(patternNode.getType());
-
     }
 }

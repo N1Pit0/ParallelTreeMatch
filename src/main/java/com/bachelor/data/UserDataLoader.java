@@ -8,7 +8,6 @@ import java.util.*;
 
 public class UserDataLoader implements DataLoader {
 
-    // Shared and never closed: closing it would close System.in
     private static final Scanner scanner = new Scanner(System.in);
 
     private final InputParser parser;

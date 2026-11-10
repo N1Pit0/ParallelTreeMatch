@@ -3,9 +3,7 @@ package com.bachelor.algorithm;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.SubNode;
 import com.bachelor.utils.TreeProcessingUtils;
-
-import static com.bachelor.preprocess.NodeType.FIRST;
-import static com.bachelor.preprocess.NodeType.LEAF;
+import static com.bachelor.preprocess.NodeType.*;
 
 class TermVariableMatch extends VariableMatch {
 
@@ -65,7 +63,7 @@ class TermVariableMatch extends VariableMatch {
         String newReplacement = TreeProcessingUtils.getReplacementForVar(subject, variableMatchStart, variableMatchEnd);
 
         currentMatchInterval.addToVariableReplacements(new VariableReplacement(variableToBeReplaced, newReplacement));
-        currentMatchInterval.addAllToVariableReplacements(nextMatchInterval.getVariableReplacements());
+        currentMatchInterval.spliceVariableReplacements(nextMatchInterval);
         currentMatchInterval.matchEnd = nextMatchInterval.matchEnd;
 
         // Frees memory. Only safe if no other task reads this entry concurrently.
