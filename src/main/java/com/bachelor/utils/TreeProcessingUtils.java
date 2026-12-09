@@ -1,5 +1,7 @@
 package com.bachelor.utils;
 
+import com.bachelor.algorithm.MatchingAlgorithmFactory;
+import com.bachelor.algorithm.MatchingAlgorithmType;
 import com.bachelor.exceptions.InvalidInputException;
 import com.bachelor.preprocess.*;
 
@@ -21,13 +23,12 @@ public class TreeProcessingUtils {
         return sb.toString();
     }
 
-    /*
-    TODO: Change behavior based on the algorihtn type
-     Means we should not reserve only half the alphabet for TermVariable if the algorightm is term
-     */
     public static Variable createVariable(String variable) throws InvalidInputException {
         if (variable.length() != 1) throw new InvalidInputException("Variable name length should only be 1");
-//        return (variable.charAt(0) <= 'M') ? new TermVariable(variable) : new SequentialVariable(variable);
-        return new TermVariable(variable);
+        return switch (MatchingAlgorithmFactory.getType()) {
+            case MatchingAlgorithmType.TERM -> new TermVariable(variable);
+            case MatchingAlgorithmType.SEQUENTIAL ->
+                    (variable.charAt(0) <= 'M') ? new TermVariable(variable) : new SequentialVariable(variable);
+        };
     }
 }
