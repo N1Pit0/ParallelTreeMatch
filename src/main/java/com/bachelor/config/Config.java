@@ -48,7 +48,7 @@ public final class Config {
         if (algorithm == null) algorithm =get(MATCHING_ALGORITHM_KEY, "term");
         algorithm = algorithm.trim();
 
-        List<String> allowedMatchingAlgorithms = split(get(ALLOWED_MATCHING_ALGORITHMS, "term,sequential"));
+        List<String> allowedMatchingAlgorithms = split(get(ALLOWED_MATCHING_ALGORITHMS, "term,sequence"));
         if (!allowedMatchingAlgorithms.contains(algorithm)) {
             throw new IllegalStateException(
                     "Unknown algorithm '" + algorithm + "'. Allowed: " + allowedMatchingAlgorithms);

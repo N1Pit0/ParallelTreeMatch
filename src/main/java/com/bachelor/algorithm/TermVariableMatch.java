@@ -1,9 +1,6 @@
 package com.bachelor.algorithm;
 
-import com.bachelor.datastructure.*;
-import com.bachelor.preprocess.SubNode;
-import com.bachelor.utils.TreeProcessingUtils;
-import static com.bachelor.preprocess.NodeType.*;
+import java.util.List;
 
 class TermVariableMatch extends VariableMatch {
 
@@ -11,64 +8,19 @@ class TermVariableMatch extends VariableMatch {
         super(builder);
     }
 
-    static class Builder extends VariableMatch.Builder<Builder>{
-
-        @Override
-        VariableMatch build() {
-            return new TermVariableMatch(this);
-        }
-
-        @Override
-        protected Builder self() {
-            return this;
-        }
+    static class Builder extends VariableMatch.Builder<Builder> {
+        @Override VariableMatch build() { return new TermVariableMatch(this); }
+        @Override protected Builder self() { return this; }
     }
 
-    //This matching works for term variable
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    /** A term variable covers exactly one subtree: the one starting right after matchEnd. */
     @Override
-    public boolean extendMatch() {
-        MatchRegistry currentRegistry = mTablesContainer.readPermutationsFromTable(tableIdx, subjPos);
-        if (currentRegistry == null || currentRegistry.getMatchIntervals().isEmpty()) {
-            return false;
+    protected List<Integer> variableEndCandidates(int matchEnd) {
+        int start = matchEnd + 1;
+        if (start >= subject.getChainSize() || !startsSubtree(start)) {
+            return List.of();
         }
-
-        MatchInterval currentMatchInterval = currentRegistry.getMatchIntervals().getFirst();
-        int nextPosInSubject = currentMatchInterval.matchEnd + 1;
-
-        if (nextPosInSubject >= subject.getChainSize()) {
-            return false;
-        }
-
-        SubNode nodeAtNextPos = subjectChain[nextPosInSubject];
-        if (nodeAtNextPos.getType() != FIRST && nodeAtNextPos.getType() != LEAF) {
-            return false;
-        }
-
-        int subtreeIdx = nodeAtNextPos.getSubtree() + 1;
-        if (subtreeIdx > subject.getChainSize()) {
-            return false;
-        }
-
-        MatchRegistry nextRegistry = mTablesContainer.readPermutationsFromTable(nextTableIdx, subtreeIdx);
-        if (nextRegistry == null || nextRegistry.getMatchIntervals().isEmpty()) {
-            return false;
-        }
-
-        MatchInterval nextMatchInterval = nextRegistry.getMatchIntervals().getFirst();
-
-        // Find and replace variable
-        int variableMatchStart = currentMatchInterval.matchEnd + 1;
-        int variableMatchEnd = nextRegistry.matchStart;
-        String newReplacement = TreeProcessingUtils.getReplacementForVar(subject, variableMatchStart, variableMatchEnd);
-
-        currentMatchInterval.addToVariableReplacements(new VariableReplacement(variableToBeReplaced, newReplacement));
-        currentMatchInterval.spliceVariableReplacements(nextMatchInterval);
-        currentMatchInterval.matchEnd = nextMatchInterval.matchEnd;
-
-        // Frees memory. Only safe if no other task reads this entry concurrently.
-        mTablesContainer.clearTableEntry(nextTableIdx, subtreeIdx);
-
-        return true;
+        // May equal chainSize for the single-variable pattern; the lookup then finds Kmp's empty match at n
+        return List.of(subjectChain[start].getSubtree() + 1);
     }
 }

@@ -22,5 +22,21 @@
     "pattern": "f(A,B)",
     "expectedOccurrences": 7,
     "description": "balanced tree: every binary node (1 + 2 + 4)"
+  },
+  {
+    "subject": "f(a,b,c)",
+    "pattern": "f(N,c)"
+  },
+  {
+    "subject": "f(c)",
+    "pattern": "f(N,c)"
+  },
+  {
+    "subject": "f(a,f(a,b,c),f(a,f(a,b,d),e),f)",
+    "pattern": "f(X,f(a,A,Y),Z)"
+  },
+  {
+    "subject": "f(a,b)",
+    "pattern": "Z"
   }
 ]

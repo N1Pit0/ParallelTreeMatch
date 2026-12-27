@@ -6,24 +6,29 @@ import com.bachelor.preprocess.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.bachelor.algorithm.stringmatch.StringMatchUtil.*;
+import static com.bachelor.utils.TreeProcessingUtils.isSequenceVariableAt;
+
 /**
- * An implementation of the Knuth-Morris-Pratt algorithm
- *
- * @author William Fiset, william.alexandre.fiset@gmail.com
- * @author Nikolozi Matsaberidze
+ * Knuth-Morris-Pratt search for one pattern part (based on the implementation by William Fiset).
+ * <p>
+ * Node comparison: same label, and the node types must agree on two sides:
+ * "is there a child before this occurrence" and "is there a child after it".
+ * A side that touches a sequence variable in the pattern is not checked, because the variable may cover
+ * zero or more children. Without sequence variables this is exactly the old type equality.
+ * A LEAF may match a relaxed non-LEAF occurrence on purpose: f() is identified with the constant f.
+ * <p>
+ * Relaxed occurrences can only be the first or last position of a part (the father occurrences around a
+ * variable). KMP needs an exact equality, so it runs strictly on the inner part and the relaxed
+ * boundaries are checked afterwards.
  */
 public class Kmp implements StringMatch {
 
-    // Given a pattern and a text kmp finds all the places that the pattern
-    // is found in the text (even overlapping pattern matches)
     public Map<Integer, MatchRegistry> matchString(EulerChain subject, EulerChain pattern, int patStart, int patEnd) {
         int subjectChainSize = subject.getChainSize();
-
         ConcurrentHashMap<Integer, MatchRegistry> matches = new ConcurrentHashMap<>();
 
-        // Empty part (only for the single-variable pattern "A"):
-        // the empty string matches at every position p, including p = n, as the empty interval [p, p-1].
-        // This check must come before the range check: an empty part may start at pattern.getChainSize().
+        // Empty part (only for the single-variable pattern): matches everywhere as [p, p-1], including p = n
         if (patEnd < patStart) {
             for (int p = 0; p <= subjectChainSize; p++) {
                 matches.put(p, createMatch(p, p - 1));
@@ -31,94 +36,70 @@ public class Kmp implements StringMatch {
             return matches;
         }
 
-        // Invalid range
         if (patStart < 0 || patEnd >= pattern.getChainSize()) {
             return matches;
         }
 
-        // Pattern slice length (inclusive range)
-        int patternLength = patEnd - patStart + 1;
-        int currentSubjectPosIndex = 0;
-        int currentPatternPosIndex = 0;  // tracks position within the pattern slice, starting from 0
+        boolean relaxFirst = isSequenceVariableAt(pattern, patStart - 1);
+        boolean relaxLast = isSequenceVariableAt(pattern, patEnd + 1);
+        int innerStart = relaxFirst ? patStart + 1 : patStart;
+        int innerEnd = relaxLast ? patEnd - 1 : patEnd;
 
-        // Build failure function for the pattern slice
-        int[] failureFunction = kmpFailureHelper(pattern, patStart, patEnd);
-
-        while (currentSubjectPosIndex < subjectChainSize) {
-            if (currentPatternPosIndex >= 0
-                    && isNodeLabelMatch(subject, pattern, currentSubjectPosIndex, patStart + currentPatternPosIndex)) {
-                currentPatternPosIndex++;
-                currentSubjectPosIndex++;
-            }
-
-            if (currentPatternPosIndex == patternLength) {
-                // Match found: record start and end indices (end inclusive)
-                int matchStart = currentSubjectPosIndex - patternLength;
-                int matchEnd = currentSubjectPosIndex - 1;
-                if (matchStart >= 0 && matchStart < subjectChainSize) {
-                    matches.put(matchStart, createMatch(matchStart, matchEnd));
+        // Part of length 1 or 2 without a strict inner part: check every position directly, O(n)
+        if (innerStart > innerEnd) {
+            int length = patEnd - patStart + 1;
+            for (int s = 0; s + length <= subjectChainSize; s++) {
+                boolean ok = true;
+                for (int k = 0; k < length && ok; k++) {
+                    ok = isRelaxedMatch(subject, s + k, pattern, patStart + k);
                 }
-                // Continue searching for overlapping matches
-                currentPatternPosIndex = failureFunction[currentPatternPosIndex - 1];
-
-            } else if (currentSubjectPosIndex < subjectChainSize
-                    && !isNodeLabelMatch(subject, pattern, currentSubjectPosIndex, patStart + currentPatternPosIndex)) {
-                if (currentPatternPosIndex > 0) {
-                    currentPatternPosIndex = failureFunction[currentPatternPosIndex - 1];
-                } else {
-                    currentSubjectPosIndex++;
+                if (ok) {
+                    matches.put(s, createMatch(s, s + length - 1));
                 }
             }
+            return matches;
         }
 
+        // Strict KMP on the inner part
+        int innerLength = innerEnd - innerStart + 1;
+        int[] failure = failureFunction(pattern, innerStart, innerEnd);
+        int matched = 0;
+
+        for (int i = 0; i < subjectChainSize; i++) {
+            while (matched > 0 && !isStrictMatch(subject, i, pattern, innerStart + matched)) {
+                matched = failure[matched - 1];
+            }
+            if (isStrictMatch(subject, i, pattern, innerStart + matched)) {
+                matched++;
+            }
+            if (matched == innerLength) {
+                int start = (i - innerLength + 1) - (relaxFirst ? 1 : 0);
+                int end = i + (relaxLast ? 1 : 0);
+                if (start >= 0 && end < subjectChainSize
+                        && (!relaxFirst || isRelaxedMatch(subject, start, pattern, patStart))
+                        && (!relaxLast || isRelaxedMatch(subject, end, pattern, patEnd))) {
+                    matches.put(start, createMatch(start, end));
+                }
+                matched = failure[matched - 1];   // continue for overlapping matches
+            }
+        }
         return matches;
     }
 
-    private static MatchRegistry createMatch(int matchStart, int matchEnd) {
-        MatchInterval matchInterval = new MatchInterval.Builder()
-                .matchStart(matchStart)
-                .matchEnd(matchEnd)
-                .build();
-
-        MatchRegistry matchRegistry = new MatchRegistry();
-        matchRegistry.matchStart = matchStart;
-        matchRegistry.addMatchIntervalToCurrentNode(matchInterval);
-        return matchRegistry;
-    }
-
-    // For each index suffixStartPos compute the longest match between the proper
-    // prefix starting at 0 and the proper suffix starting at suffixStartPos
-    // Builds the failure function for a slice of the pattern from patStart to patEnd (inclusive)
-    private static int[] kmpFailureHelper(EulerChain pattern, int patStart, int patEnd) {
-        int patternLength = patEnd - patStart + 1;
-        int[] failureFunction = new int[patternLength];
-
-        for (int suffixStartPos = 1, prefixStartPos = 0; suffixStartPos < patternLength; ) {
-            if (isNodeLabelMatch(pattern, pattern, patStart + suffixStartPos, patStart + prefixStartPos)) {
-                failureFunction[suffixStartPos++] = ++prefixStartPos;
-            } else {
-                if (prefixStartPos > 0) {
-                    prefixStartPos = failureFunction[prefixStartPos - 1];
-                } else {
-                    suffixStartPos++;
-                }
+    /** failure[i] = length of the longest proper prefix of [from, from + i] that is also a suffix of it. */
+    private static int[] failureFunction(EulerChain pattern, int from, int to) {
+        int length = to - from + 1;
+        int[] failure = new int[length];
+        int k = 0;
+        for (int i = 1; i < length; i++) {
+            while (k > 0 && !isStrictMatch(pattern, from + i, pattern, from + k)) {
+                k = failure[k - 1];
             }
+            if (isStrictMatch(pattern, from + i, pattern, from + k)) {
+                k++;
+            }
+            failure[i] = k;
         }
-        return failureFunction;
-    }
-
-    private static boolean isNodeLabelMatch(EulerChain aChain, EulerChain chainComparedAgainst,
-                                            int aChainPosIndex,
-                                            int chainComparedAgainstPosIndex) {
-        SubNode[] subjectChain = aChain.getChain();
-        SubNode[] patternChain = chainComparedAgainst.getChain();
-        TreeNode[] subjectT = aChain.getT();
-        TreeNode[] patternT = chainComparedAgainst.getT();
-
-        SubNode subjectNode = subjectChain[aChainPosIndex];
-        SubNode patternNode = patternChain[chainComparedAgainstPosIndex];
-        return Objects.equals(subjectT[subjectNode.getNodeInfo()].getLabel(),
-                patternT[patternNode.getNodeInfo()].getLabel())
-                && subjectNode.getType().equals(patternNode.getType());
+        return failure;
     }
 }

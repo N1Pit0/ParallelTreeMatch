@@ -11,7 +11,7 @@ class TreeMatch {
 
     public static Collection<Match> performTreeMatch(ExecutorService executor, EulerChain subject, EulerChain pattern) {
         Splice splice = createAndComputeSplices(pattern, executor);
-        MTablesContainer mTablesContainer = MTablesContainer.createMTables(splice, subject, pattern);
+        MTablesContainer mTablesContainer = MTablesContainer.createMTables(executor, splice, subject, pattern);
 
         return MTableMerger.computeAndMergeMTables(mTablesContainer, executor);
     }

@@ -3,8 +3,8 @@ package com.bachelor.algorithm;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.*;
 import com.bachelor.utils.*;
-import java.util.concurrent.ExecutorService;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
 
 class MTableMerger {
     private final MTablesContainer mTablesContainer;
@@ -36,7 +36,7 @@ class MTableMerger {
 
             for (MatchInterval interval : registry.getMatchIntervals()) {
                 String subtree = TreeProcessingUtils.getReplacementForVar(subject, registry.matchStart, interval.matchEnd + 1);
-                matches.addLast(new Match(registry.matchStart, interval.matchEnd, subtree, interval.getVariableReplacements()));
+                matches.addLast(new Match(registry.matchStart, interval.matchEnd, subtree, interval.getFlattenedVariableReplacements()));
             }
         }
         return matches;
@@ -56,8 +56,13 @@ class MTableMerger {
                 }
             }
 
-            // All tasks of a round are independent (different tables, or different entries of the same table)
+            // Each task writes only its own entry; entries of the absorbed tables are only read
             ExecutorBarrierUtils.forEachIndex(executor, tasks.size(), i -> tasks.get(i).run());
+
+            // After the barrier: absorbed tables are never read again, so free them here (single-threaded)
+            for (int tableIdx = 0; tableIdx + offset < tableCount; tableIdx += 2 * offset) {
+                mTablesContainer.clearTable(tableIdx + offset);
+            }
         }
     }
 }

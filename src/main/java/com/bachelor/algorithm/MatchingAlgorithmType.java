@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 public enum MatchingAlgorithmType {
 
     TERM(TermVariableMatch.Builder::new),
-    SEQUENTIAL(SequentialVariableMatch.Builder::new);
+    SEQUENCE(SequenceVariableMatch.Builder::new);
 
     private final Supplier<VariableMatch.Builder<?>> builderSupplier;
 

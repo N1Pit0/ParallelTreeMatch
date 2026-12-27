@@ -3,7 +3,8 @@ package com.bachelor.algorithm;
 import com.bachelor.algorithm.stringmatch.Kmp;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.EulerChain;
-import java.util.concurrent.ConcurrentLinkedDeque;
+import com.bachelor.utils.ExecutorBarrierUtils;
+import java.util.concurrent.*;
 import java.util.*;
 
 public class MTablesContainer {
@@ -11,16 +12,18 @@ public class MTablesContainer {
     private final EulerChain subject;
     private final EulerChain pattern;
     private final Splice splice;
+    private final ExecutorService executor;
 
-    private MTablesContainer(Splice splice, EulerChain subject, EulerChain pattern) {
+    private MTablesContainer(ExecutorService executor, Splice splice, EulerChain subject, EulerChain pattern) {
+        this.executor = executor;
         this.splice = splice;
         this.subject = subject;
         this.pattern = pattern;
-        this.mTables = new HashMap<>();
+        this.mTables = new ConcurrentHashMap<>();
     }
 
-    static MTablesContainer createMTables(Splice splice, EulerChain subject, EulerChain pattern) {
-        MTablesContainer container = new MTablesContainer(splice, subject, pattern);
+    static MTablesContainer createMTables(ExecutorService executor, Splice splice, EulerChain subject, EulerChain pattern) {
+        MTablesContainer container = new MTablesContainer(executor, splice, subject, pattern);
         container.populateMTables();
         return container;
     }
@@ -28,10 +31,10 @@ public class MTablesContainer {
     private void populateMTables(){
         int[][] splicesArray = splice.getSplices();
         StringMatch stringMatch = new Kmp();
-        for (int i = 0; i < splicesArray.length; i++) {
+        ExecutorBarrierUtils.forEachIndex(executor, splicesArray.length, i -> {
             Map<Integer, MatchRegistry> matches = stringMatch.matchString(subject, pattern, splicesArray[i][0], splicesArray[i][1]);
             mTables.put(i, matches);
-        }
+        });
     }
 
     EulerChain getSubject() {
@@ -49,15 +52,6 @@ public class MTablesContainer {
                 || mTables.get(tableIdx).get(subjPos).isEmpty();
     }
 
-    void writePermutationsIntoTable(MatchInterval matchInterval, int tableIndex, int subjectPos) {
-        mTables.get(tableIndex).get(subjectPos).addMatchIntervalToCurrentNode(matchInterval);
-    }
-
-    void writePermutationNodeIntoTable(MatchRegistry matchRegistry, int tableIndex, int subjectPos){
-        MatchRegistry oldValue = mTables.get(tableIndex).get(subjectPos);
-        mTables.get(tableIndex).replace(subjectPos, oldValue, matchRegistry);
-    }
-
     MatchRegistry readPermutationsFromTable(int tableIndex, int subjectPos) {
         return mTables.get(tableIndex).get(subjectPos);
     }
@@ -73,10 +67,6 @@ public class MTablesContainer {
 
     void clearTable(int tableIdx){
         mTables.remove(tableIdx);
-    }
-
-    Map<Integer, MatchRegistry> getFirstTable() {
-        return this.mTables.get(0);
     }
 
     @Override
