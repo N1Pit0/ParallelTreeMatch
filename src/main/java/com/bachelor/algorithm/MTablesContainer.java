@@ -1,6 +1,5 @@
 package com.bachelor.algorithm;
 
-import com.bachelor.algorithm.stringmatch.Kmp;
 import com.bachelor.datastructure.*;
 import com.bachelor.preprocess.EulerChain;
 import com.bachelor.utils.ExecutorBarrierUtils;
@@ -28,13 +27,20 @@ public class MTablesContainer {
         return container;
     }
 
-    private void populateMTables(){
+    private void populateMTables() {
         int[][] splicesArray = splice.getSplices();
-        StringMatch stringMatch = new Kmp();
-        ExecutorBarrierUtils.forEachIndex(executor, splicesArray.length, i -> {
-            Map<Integer, MatchRegistry> matches = stringMatch.matchString(subject, pattern, splicesArray[i][0], splicesArray[i][1]);
-            mTables.put(i, matches);
-        });
+        StringMatch stringMatch = StringMatchFactory.create(executor);
+
+        if (stringMatch.parallelInternally()) {
+            // The matcher already uses all threads per table; tables one after another (no nested waiting)
+            for (int i = 0; i < splicesArray.length; i++) {
+                mTables.put(i, stringMatch.matchString(subject, pattern, splicesArray[i][0], splicesArray[i][1]));
+            }
+        } else {
+            // Sequential matcher: one task per table
+            ExecutorBarrierUtils.forEachIndex(executor, splicesArray.length, 1, i ->
+                    mTables.put(i, stringMatch.matchString(subject, pattern, splicesArray[i][0], splicesArray[i][1])));
+        }
     }
 
     EulerChain getSubject() {

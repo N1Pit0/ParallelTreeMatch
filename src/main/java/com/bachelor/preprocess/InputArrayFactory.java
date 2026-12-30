@@ -64,7 +64,7 @@ public final class InputArrayFactory {
 
     private static TreeNode toTreeNode(Term term, int fatherIndex, int edgeLabel, Variable variable) {
         SubNode[] tour = new SubNode[term.arity() + 1];
-        Arrays.setAll(tour, i -> new SubNode());
+        Arrays.setAll(tour, _ -> new SubNode());
 
         return new TreeNode.Builder(String.valueOf(term.symbol()))
                 .variable(variable)

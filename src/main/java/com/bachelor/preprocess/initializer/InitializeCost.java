@@ -6,11 +6,11 @@ import java.util.concurrent.ExecutorService;
 
 /**
  * List ranking by pointer jumping (Wyllie's algorithm).
- *
+ * <p>
  * Before: every SubNode has cost 1 (the last one 0) and next = its successor in the chain.
  * After:  every SubNode's cost is the number of entries that follow it in the chain,
  *         so its position is (chainSize - 1 - cost).
- *
+ * <p>
  * Each round reads one pair of fields and writes the other (double buffering),
  * so only one barrier per round is needed.
  */

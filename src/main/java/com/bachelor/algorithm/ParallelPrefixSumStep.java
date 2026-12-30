@@ -13,7 +13,7 @@ class ParallelPrefixSumStep {
     }
 
     private static class PrefixSumTask extends RecursiveAction {
-        private static final int THRESHOLD = 10;
+        private static final int THRESHOLD = 8;
         SubNode[] arr;
         int lo, hi;
 
