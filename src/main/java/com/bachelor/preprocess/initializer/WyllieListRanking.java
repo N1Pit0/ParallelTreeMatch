@@ -14,17 +14,17 @@ import java.util.concurrent.ExecutorService;
  * Each round reads one pair of fields and writes the other (double buffering),
  * so only one barrier per round is needed.
  */
-public final class InitializeCost {
+public final class WyllieListRanking {
 
     private final ExecutorService executor;
     private final SubNode[] entries;   // all SubNodes of the chain, in arbitrary order
 
     public static void createAndRunNewInstance(ExecutorService executor,
                                                EulerChain eulerChain) {
-        new InitializeCost(executor, eulerChain).initializeCosts();
+        new WyllieListRanking(executor, eulerChain).initializeCosts();
     }
 
-    private InitializeCost(ExecutorService executor, EulerChain eulerChain) {
+    private WyllieListRanking(ExecutorService executor, EulerChain eulerChain) {
         this.executor = executor;
         this.entries = collectEntries(eulerChain.getT(), eulerChain.getChainSize());
     }

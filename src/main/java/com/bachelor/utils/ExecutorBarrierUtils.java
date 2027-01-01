@@ -42,6 +42,7 @@ public class ExecutorBarrierUtils {
         int blockCount = Math.max(1, Math.min(maxBlocks, count / minBlockSize));
         List<Runnable> tasks = getRunnables(count, blockCount, actions);
 
+        //TODO: When a task size is 1 Timeout is not used. If it hangs no timeout exception is thrown
         if (tasks.size() == 1) {
             tasks.getFirst().run();
             return;

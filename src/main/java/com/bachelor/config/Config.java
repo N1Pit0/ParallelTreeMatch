@@ -18,8 +18,11 @@ public final class Config {
     private static final String KARP_RABIN_VERIFY_KEY = "com.bachelor.application.stringmatch.karprabin.verify";
     private static final String JSON_FILE_PATH_KEY = "com.bachelor.application.input.file";
     private static final String THREAD_TIMEOUT_KEY = "com.bachelor.coordinator.thread.timeout";
+    private static final String LIST_RANKING_KEY = "com.bachelor.application.listranking.type";
+    private static final String ENVIRONMENT_VARIABLE_LIST_RANKING_KEY = "APP_LIST_RANKING";
 
     private static final Properties PROPS = new Properties();
+    private static final String LIST_RANKING;
     private static final String ACTIVE_PROFILE;
     private static final String MATCHING_ALGORITHM;
     private static final String STRING_MATCH;
@@ -56,6 +59,7 @@ public final class Config {
         // Validated by StringMatchType.from(), so no separate "allowed" list here
         STRING_MATCH = resolve(STRING_MATCH_KEY, ENVIRONMENT_VARIABLE_STRING_MATCH_KEY, "kmp");
         KARP_RABIN_VERIFY = getBoolean(KARP_RABIN_VERIFY_KEY, true);
+        LIST_RANKING = resolve(LIST_RANKING_KEY, ENVIRONMENT_VARIABLE_LIST_RANKING_KEY, "wyllie");
 
         JSON_FILE_PATH = get(JSON_FILE_PATH_KEY);
         THREAD_TIMEOUT = getInt(THREAD_TIMEOUT_KEY);
@@ -97,6 +101,8 @@ public final class Config {
     public static String getJsonFilePath() {
         return JSON_FILE_PATH;
     }
+
+    public static String getListRanking() { return LIST_RANKING; }
 
     public static int getThreadTimeout() {
         return THREAD_TIMEOUT;

@@ -18,7 +18,7 @@ public class GenTour {
                 i -> new InitializeTourInfo(i, inputArray).run(),
                 i -> new InitializeType(i, inputArray).run());
 
-        InitializeCost.createAndRunNewInstance(executor, eulerChain);
+        ListRankingFactory.getType().run(executor, eulerChain);
 
         ExecutorBarrierUtils.forEachIndex(executor, length,
                 i -> new InitializeSubTree(i, eulerChain).run(),
